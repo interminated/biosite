@@ -4,11 +4,12 @@
   color-scheme: dark;
   --text: #f7f7f9;
   --muted: #aaaab2;
-  --gap: clamp(2.15rem, 5.9svh, 3.8rem);
-  --card-height: clamp(5.35rem, 10.7svh, 6.35rem);
-  --card-radius: 1.35rem;
-  --avatar: clamp(3.1rem, 6.25svh, 3.75rem);
-  --edge: 1.3rem;
+  --card-height: clamp(4.55rem, 8.6svh, 5.2rem);
+  --card-radius: 1.15rem;
+  --avatar: clamp(2.7rem, 5.6svh, 3.1rem);
+  --edge: clamp(1.25rem, 5vw, 6rem);
+  --side: clamp(18rem, 24.5vw, 21rem);
+  --art: clamp(20rem, 54svh, 33.25rem);
 }
 
 * { box-sizing: border-box; }
@@ -21,6 +22,7 @@ html {
 body {
   margin: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   min-height: 100vh;
   min-height: 100svh;
@@ -43,7 +45,7 @@ h1, h2, ul { margin: 0; }
   overflow: hidden;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(ellipse at 50% 20%, #101014, transparent 48%), #030304;
+  background: radial-gradient(ellipse at 50% 20%, #101116, transparent 52%), #030304;
 }
 
 .sky::before, #silk {
@@ -59,10 +61,11 @@ h1, h2, ul { margin: 0; }
   content: "";
   background: var(--wave) center / 100% 100% no-repeat;
   filter: blur(clamp(14px, 1.7vw, 36px));
-  opacity: .83;
+  opacity: .7;
 }
 
 #silk {
+  opacity: .8;
   filter: blur(clamp(5px, .55vw, 15px));
   mask-image: radial-gradient(ellipse 50% 65% at 50% 44%, #0001 12%, #0005 52%, #000 96%);
   -webkit-mask-image: radial-gradient(ellipse 50% 65% at 50% 44%, #0001 12%, #0005 52%, #000 96%);
@@ -71,15 +74,46 @@ h1, h2, ul { margin: 0; }
 #dust { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 main {
-  width: min(100%, 38.5rem);
-  min-width: 0;
-  grid-column: 1;
+  display: grid;
+  width: min(100%, 83rem);
+  grid-template-columns: var(--side) minmax(0, 1fr) var(--side);
+  grid-template-areas:
+    "head head head"
+    "info art links"
+    "social social social"
+    "foot foot foot";
+  align-items: center;
+  row-gap: clamp(.45rem, 1.85svh, 1.6rem);
 }
 
-.profile { text-align: center; }
+.profile { grid-area: head; text-align: center; }
+.projects { grid-area: links; }
+.notice { grid-area: info; }
+
+.sculpture {
+  grid-area: art;
+  position: relative;
+  justify-self: center;
+  width: min(calc(100% - 2rem), var(--art));
+  aspect-ratio: 1;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #9fb6ea13 2%, #a1bbf50a 56%, transparent);
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sculpture:disabled { background: var(--infinity) no-repeat center / 76% auto; mix-blend-mode: screen; cursor: default; }
+.sculpture:active { cursor: grabbing; }
+.sculpture:focus-visible { outline: 1px solid #e8ebfaa6; outline-offset: -2px; }
+.sculpture canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#knot { filter: drop-shadow(0 0 1.4rem #c3d6ff21); }
 
 .emblem {
-  width: clamp(8.7rem, 18svh, 11rem);
+  width: clamp(5.4rem, 11.6svh, 7.6rem);
   aspect-ratio: 2;
   margin-inline: auto;
   background: var(--infinity) no-repeat center / contain;
@@ -96,8 +130,8 @@ main {
 }
 
 h1 {
-  margin: 0.1em 0 0;
-  font-size: min(14.5vw, clamp(4.8rem, 10.3svh, 6rem));
+  margin: .08em 0 0;
+  font-size: min(14.5vw, clamp(3.55rem, 8.7svh, 5.25rem));
   line-height: 1.12;
   letter-spacing: -.061em;
   padding-right: .056em;
@@ -118,7 +152,7 @@ a {
 
 a:focus-visible { outline: 2px solid white; outline-offset: 4px; }
 
-.glass {
+.glass, .notice {
   position: relative;
   display: flex;
   align-items: center;
@@ -132,10 +166,11 @@ a:focus-visible { outline: 2px solid white; outline-offset: 4px; }
 }
 
 .contacts {
+  grid-area: social;
   display: flex;
   justify-content: center;
   gap: .875rem;
-  margin-top: clamp(1.5rem, 3.5svh, 2.25rem);
+  margin-top: .15rem;
 }
 
 .contact {
@@ -169,40 +204,45 @@ a:focus-visible { outline: 2px solid white; outline-offset: 4px; }
   text-shadow: 0 1px 5px #000;
 }
 
-section { margin-top: var(--gap); }
+/* Рамка предупреждения и ссылки по бокам от скульптуры. */
+.notice {
+  display: block;
+  padding: clamp(1.25rem, 1.9vw, 1.8rem);
+  border-radius: 1.4rem;
+  background:
+    radial-gradient(ellipse at 2rem 2rem, #d6e0ff0f, transparent 70%),
+    linear-gradient(115deg, #ffffff0a, #ffffff03 70%), rgb(9 10 14 / 69%);
+  border-color: #e2e8ff40;
+  box-shadow: inset 0 1px 0 #ffffff0f, 0 12px 32px #00000036;
+}
 
-h2 {
+.notice h2 {
   display: flex;
   align-items: center;
-  gap: 1.35rem;
-  color: #c1c1c7;
-  font-size: .875rem;
+  gap: .65rem;
+  font-size: 1.22rem;
   font-weight: 700;
-  line-height: 1.35;
-  letter-spacing: .19em;
-  text-transform: uppercase;
+  letter-spacing: -.025em;
 }
-
-h2::before, h2::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, #ffffff42);
+.notice svg { width: 1.55rem; height: 1.55rem; filter: drop-shadow(0 0 .4rem #dae6ff47); }
+.notice p {
+  margin: .95rem 0 0;
+  color: #e2e3e9;
+  line-height: 1.53;
+  text-wrap: pretty;
 }
-h2::after { transform: scaleX(-1); }
 
 .project-list {
   list-style: none;
   padding: 0;
-  margin-top: clamp(1.1rem, 2.65svh, 1.65rem);
   display: grid;
-  gap: .875rem;
+  gap: .72rem;
 }
 
 .project {
   min-height: var(--card-height);
-  padding: .875rem 1.65rem .875rem 1.25rem;
-  gap: 1.15rem;
+  padding: .72rem 1.05rem .72rem .88rem;
+  gap: .82rem;
   border-radius: var(--card-radius);
 }
 
@@ -235,15 +275,25 @@ h2::after { transform: scaleX(-1); }
 }
 .enjoyed svg { width: 55%; margin-left: .13rem; }
 
+.minated {
+  background:
+    repeating-linear-gradient(130deg, #ffffff0f 0 1px, transparent 1px 4px),
+    radial-gradient(ellipse at 93% 100%, #ec4146, transparent 53%),
+    linear-gradient(140deg, #fb6969, #820d1c 39%, #36060d 70%);
+  box-shadow: inset 0 0 0 1px #ff9a9a60, 0 2px 12px #a300153d;
+}
+.minated svg { width: 63%; filter: drop-shadow(0 2px 2px #26030799); }
+
 .details {
   display: grid;
-  gap: .27rem;
+  gap: .2rem;
+  overflow-wrap: anywhere;
   line-height: 1.3;
   min-width: 0;
 }
 
 strong {
-  font-size: 1.125rem;
+  font-size: 1rem;
   font-weight: 700;
   letter-spacing: -.017em;
 }
@@ -251,23 +301,24 @@ strong {
 
 .handle {
   color: var(--muted);
-  font-size: .9375rem;
+  font-size: .875rem;
 }
 
 .plane {
   color: #a4a4ab;
   flex: none;
   margin-left: auto;
-  width: 1.4rem;
-  height: 1.4rem;
+  width: 1.17rem;
+  height: 1.17rem;
   transition: color .22s, transform .22s, filter .22s;
 }
 
 footer {
+  grid-area: foot;
   text-align: center;
   font-size: .85rem;
   color: #88888f;
-  margin-top: clamp(2rem, 5.75svh, 3.75rem);
+  margin-top: clamp(1.25rem, 3svh, 2.4rem);
   letter-spacing: .01em;
 }
 
@@ -427,86 +478,100 @@ footer {
   }
   li:nth-child(2) .project { animation-delay: -1.25s; }
   li:nth-child(3) .project { animation-delay: -2.2s; }
+  li:nth-child(4) .project { animation-delay: -3.2s; }
   .glass:focus-visible, .glass:active { animation-play-state: paused; }
 }
 @media (hover: hover) {
   .glass:hover { animation-play-state: paused; }
 }
 
-@media (max-aspect-ratio: 1/1) {
-  h1 { filter: drop-shadow(0 1px 6px #000c); }
-  .sky::before, #silk {
-    top: 6%;
-    height: 79%;
-  }
+@media (min-width: 59rem) and (max-width: 74rem) {
+  :root { --edge: 2.6vw; --side: 17.65rem; }
+  .project { padding-inline: .75rem; gap: .7rem; }
+  .notice { padding: 1.28rem; }
 }
 
-@media (max-width: 38rem) {
-  :root {
-    --edge: clamp(.85rem, 4.65vw, 1.45rem);
-    --card-height: clamp(5.1rem, 10.5svh, 5.9rem);
-    --card-radius: 1.1rem;
-    --avatar: clamp(2.7rem, 12vw, 3.2rem);
-    --gap: clamp(2.25rem, 5.8svh, 3.4rem);
-  }
+@media (max-height: 47rem) and (min-width: 59rem) {
+  :root { --art: clamp(19rem, 53svh, 25rem); --card-height: 4.25rem; --avatar: 2.6rem; }
+  body { padding-block: 1.1rem; }
+  .contact { min-height: 2.9rem; }
+  footer { margin-top: 1.2rem; }
+}
 
-  .sky::before, #silk {
-    top: 11%;
-    height: 65%;
+@media (max-width: 58.999rem) {
+  :root { --art: clamp(16rem, 39svh, 24rem); --edge: 4.2vw; --card-height: 4.35rem; --avatar: 2.65rem; }
+  main {
+    width: min(100%, 43rem);
+    grid-template-columns: 1fr 1fr;
+    column-gap: 1.25rem;
+    grid-template-areas: "head head" "art art" "social social" "info links" "foot foot";
   }
-  #silk {
-    opacity: .76;
-    filter: blur(4.5px);
+  .sculpture { width: min(100%, var(--art)); }
+  .profile { margin-bottom: -.3rem; }
+  .emblem { width: 5.75rem; }
+  h1 { font-size: min(14vw, 4.1rem); }
+  .contacts { margin: 0 0 1.5rem; }
+  .contact { min-height: 2.95rem; }
+  .project { gap: .68rem; padding: .65rem .82rem; }
+  .sky::before, #silk { top: 4%; height: 85%; }
+}
+
+@media (max-width: 41rem) {
+  :root {
+    --edge: clamp(.9rem, 4.8vw, 1.45rem);
+    --art: clamp(12.4rem, min(67vw, 30svh), 17rem);
+    --card-height: 4.2rem;
+    --avatar: 2.55rem;
+    --card-radius: 1rem;
   }
-  .contact { --lift: 3px; }
-  .project { --lift: 1.6px; }
-  .emblem { width: clamp(6.7rem, 33vw, 8.5rem); }
-  h1 { margin-top: .2em; }
-  .contacts { gap: .7rem; margin-top: 1.5rem; }
-  .contact { min-height: 3rem; padding-inline: 1.3rem; font-size: .95rem; gap: .52rem; }
+  body { padding-block: max(1.45rem, env(safe-area-inset-top)) max(1.45rem, env(safe-area-inset-bottom)); }
+  main {
+    width: min(100%, 26rem);
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: .65rem;
+    grid-template-areas: "head" "art" "social" "links" "info" "foot";
+  }
+  .sky::before, #silk { top: 5%; height: 66%; }
+  #silk { opacity: .68; filter: blur(4.5px); }
+  .emblem { width: clamp(4.3rem, 20vw, 5.65rem); }
+  .contacts { gap: .72rem; margin-bottom: 1.25rem; }
+  .contact { min-height: 2.85rem; padding-inline: 1.25rem; font-size: .95rem; gap: .52rem; --lift: 2px; }
   .contact svg { width: 1.2rem; height: 1.2rem; }
   .address { font-size: .75rem; }
   .contact:last-child .address { right: 0; }
-  h2 { font-size: .8125rem; gap: .95rem; }
-  .project-list { gap: .72rem; margin-top: 1.15rem; }
-  .project { padding: .85rem 1rem .85rem .875rem; gap: .84rem; }
-  strong { font-size: 1rem; }
-  .details { gap: .34rem; }
-  .handle { font-size: .875rem; }
-  .plane { width: 1.2rem; height: 1.2rem; }
-  footer { margin-top: clamp(1.85rem, 5.4svh, 3rem); font-size: .8125rem; }
+  .project-list { gap: .6rem; }
+  .project { --lift: 1px; gap: .85rem; padding: .6rem 1rem .6rem .88rem; }
+  .notice { margin-top: .55rem; padding: 1.18rem 1.25rem; border-radius: 1.1rem; }
+  .notice h2 { font-size: 1.1rem; gap: .48rem; }
+  .notice svg { width: 1.35rem; height: 1.35rem; }
+  .notice p { margin-top: .6rem; line-height: 1.45; }
+  footer { margin-top: .85rem; font-size: .8125rem; }
 }
 
 @media (max-width: 23rem) {
   .project { gap: .7rem; padding-inline: .72rem; }
-  .contact { padding-inline: 1.05rem; }
+  .contact { padding-inline: .88rem; }
   .plane { width: 1.05rem; height: 1.05rem; }
 }
 
 @media (max-width: 21.5rem) {
   .plane { display: none; }
-  .project-list { gap: .6rem; }
   .contact { font-size: .9rem; }
+  .contacts { flex-wrap: wrap; }
 }
 
-@media (max-height: 47rem) {
-  :root { --gap: 2rem; --card-height: 5rem; --avatar: 2.9rem; }
-  body { padding-block: 1.55rem; }
-  .emblem { width: min(7.5rem, 29vw); }
-  h1 { margin-top: .1em; font-size: min(14.5vw, 4.6rem); }
-  .contacts { margin-top: 1.15rem; }
-  .contact { min-height: 2.92rem; }
-  .project-list { gap: .65rem; margin-top: 1rem; }
-  .project { padding-block: .72rem; }
-  footer { margin-top: 1.7rem; }
+/* Если устройство не успевает отрисовывать кадры, сохраняем блики
+   и прозрачность, убирая лишние проходы размытия. */
+.light-motion #knot { filter: none; }
+.light-motion .sculpture {
+  background: radial-gradient(closest-side, #9fb6ea20, #a1bbf50f 64%, transparent);
 }
-
-@media (max-width: 24rem) and (max-height: 38rem) {
-  body { padding-block: 1rem; }
-  .project-list { gap: .55rem; }
-  .project { padding-block: .62rem; min-height: 4.65rem; }
-  footer { margin-top: 1.15rem; }
+.light-motion .glass, .light-motion .notice {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-color: rgb(12 13 17 / 78%);
 }
+.light-motion .sky::before, .light-motion #silk { mix-blend-mode: normal; }
 
 @media (forced-colors: active) {
   h1 { -webkit-text-fill-color: currentColor; }
